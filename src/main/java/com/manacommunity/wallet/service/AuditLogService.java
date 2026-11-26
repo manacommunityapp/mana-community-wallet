@@ -8,7 +8,7 @@ import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
 @Slf4j
-@Service
+@Service("walletAuditLogService")
 @RequiredArgsConstructor
 public class AuditLogService {
 
