@@ -180,6 +180,18 @@ public class WalletTransactionService {
         return toResponse(tx);
     }
 
+    public WalletTransactionResponse getTransaction(Long communityId, Long callerUserId, boolean isAdmin, Long transactionId) {
+        WalletTransaction tx = transactionRepository.findById(transactionId)
+                .orElseThrow(() -> new RuntimeException("Transaction not found: " + transactionId));
+        if (!tx.getCommunityId().equals(communityId)) {
+            throw new com.manacommunity.common.exception.UnauthorizedActionException("Transaction does not belong to this community");
+        }
+        if (!isAdmin && (tx.getUserId() == null || !tx.getUserId().equals(callerUserId))) {
+            throw new com.manacommunity.common.exception.UnauthorizedActionException("Access denied: not the transaction owner");
+        }
+        return toResponse(tx);
+    }
+
     private WalletTransactionResponse toResponse(WalletTransaction tx) {
         return WalletTransactionResponse.builder()
                 .id(tx.getId())
