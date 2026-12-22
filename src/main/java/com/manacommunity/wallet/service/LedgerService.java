@@ -67,11 +67,14 @@ public class LedgerService {
         debitEntry.setJournal(journal);
         creditEntry.setJournal(journal);
 
+        // Enforce double-entry zero-sum mathematical validation
+        validateBalance(journal.getEntries());
+
         // Update in-memory account balance
         updateAccountBalance(transaction.getCommunityId(), creditAccount, amount, true);
 
         LedgerJournal saved = journalRepository.save(journal);
-        log.info("Posted journal {} for transaction {}", saved.getJournalRef(), transaction.getTransactionRef());
+        log.info("Posted balanced journal {} for transaction {}", saved.getJournalRef(), transaction.getTransactionRef());
         return saved;
     }
 
@@ -109,9 +112,44 @@ public class LedgerService {
         debitEntry.setJournal(journal);
         creditEntry.setJournal(journal);
 
+        // Enforce double-entry zero-sum mathematical validation
+        validateBalance(journal.getEntries());
+
         updateAccountBalance(original.getCommunityId(), debitAccount, refundAmount, false);
 
-        return journalRepository.save(journal);
+        LedgerJournal saved = journalRepository.save(journal);
+        log.info("Posted balanced refund journal {} for transaction {}", saved.getJournalRef(), original.getTransactionRef());
+        return saved;
+    }
+
+    /**
+     * Enforces mathematical double-entry zero-sum constraint: Sum(Debits) == Sum(Credits).
+     *
+     * @param entries The journal entries to validate
+     * @throws IllegalStateException if debits and credits do not balance
+     */
+    public void validateBalance(List<LedgerEntry> entries) {
+        if (entries == null || entries.isEmpty()) {
+            throw new IllegalStateException("Ledger journal entries cannot be empty");
+        }
+
+        BigDecimal totalDebits = entries.stream()
+                .filter(e -> e.getEntryType() == EntryType.DEBIT)
+                .map(LedgerEntry::getAmount)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        BigDecimal totalCredits = entries.stream()
+                .filter(e -> e.getEntryType() == EntryType.CREDIT)
+                .map(LedgerEntry::getAmount)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        if (totalDebits.compareTo(totalCredits) != 0) {
+            log.error("[LEDGER IMBALANCE] Double-entry constraint violation: Total Debits ({}) != Total Credits ({})",
+                    totalDebits, totalCredits);
+            throw new IllegalStateException(String.format(
+                    "Double-entry ledger imbalance detected: Debits [%s] must equal Credits [%s]",
+                    totalDebits, totalCredits));
+        }
     }
 
     private void updateAccountBalance(Long communityId, AccountType accountType,

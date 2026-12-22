@@ -78,8 +78,11 @@ public class WalletTransactionController {
     public ResponseEntity<WalletTransactionResponse> getTransaction(
             @AuthenticationPrincipal UserPrincipal principal,
             @PathVariable Long id) {
+        boolean isAdmin = principal.getAuthorities() != null && principal.getAuthorities().stream()
+                .anyMatch(a -> "ROLE_ADMIN".equalsIgnoreCase(a.getAuthority())
+                        || "ROLE_SUPER_ADMIN".equalsIgnoreCase(a.getAuthority()));
         return ResponseEntity.ok(transactionService.getTransaction(
-                principal.getAppUser().getCommunity().getId(), id));
+                principal.getAppUser().getCommunity().getId(), principal.getId(), isAdmin, id));
     }
 
     /**
