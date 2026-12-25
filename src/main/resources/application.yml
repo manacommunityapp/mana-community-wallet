@@ -15,7 +15,7 @@ spring:
     driver-class-name: org.postgresql.Driver
   jpa:
     hibernate:
-      ddl-auto: update
+      ddl-auto: ${DDL_AUTO:update}
     show-sql: false
     properties:
       hibernate:
@@ -46,3 +46,12 @@ payment:
   upi:
     merchant-vpa: ${UPI_MERCHANT_VPA:manacommunity@upi}
     merchant-name: ${UPI_MERCHANT_NAME:Mana Community Escrow}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: when_authorized

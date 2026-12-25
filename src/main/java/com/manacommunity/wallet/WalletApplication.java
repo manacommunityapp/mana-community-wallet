@@ -11,17 +11,21 @@ import com.manacommunity.common.util.SecurityErrorWriter;
 @SpringBootApplication
 @ComponentScan(basePackages = {
     "com.manacommunity.wallet",
-    "com.manacommunity.common.security"
+    "com.manacommunity.common.security",
+    "com.manacommunity.common.outbox",
+    "com.manacommunity.common.notification"
 })
 @EntityScan(basePackages = {
     "com.manacommunity.wallet.model",
     "com.manacommunity.common.model",
-    "com.manacommunity.common.user.model"
+    "com.manacommunity.common.user.model",
+    "com.manacommunity.common.outbox"
 })
 @EnableJpaRepositories(basePackages = {
     "com.manacommunity.wallet.repository",
     "com.manacommunity.common.repository",
-    "com.manacommunity.common.user.repository"
+    "com.manacommunity.common.user.repository",
+    "com.manacommunity.common.outbox"
 })
 public class WalletApplication {
 
