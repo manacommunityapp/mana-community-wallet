@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.*;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 @RestController
@@ -64,11 +65,15 @@ public class CommunityWalletAdminController {
 
         BigDecimal totalCollected = byModule.values().stream()
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
+        BigDecimal totalRefunded = transactionRepository.sumByCommunityAndStatuses(
+                communityId, List.of(TransactionStatus.REFUNDED, TransactionStatus.PARTIALLY_REFUNDED));
+        BigDecimal totalPending = transactionRepository.sumByCommunityAndStatuses(
+                communityId, List.of(TransactionStatus.PENDING, TransactionStatus.PROCESSING));
 
         return ResponseEntity.ok(WalletDashboardResponse.builder()
                 .totalCollected(totalCollected)
-                .totalRefunded(BigDecimal.ZERO) // TODO: sum refunds
-                .totalPendingAmount(BigDecimal.ZERO)
+                .totalRefunded(totalRefunded)
+                .totalPendingAmount(totalPending)
                 .totalTransactions(completed + pending + failed)
                 .completedTransactions(completed)
                 .pendingTransactions(pending)

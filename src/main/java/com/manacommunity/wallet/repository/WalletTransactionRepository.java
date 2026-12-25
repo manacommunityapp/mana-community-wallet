@@ -11,6 +11,7 @@ import org.springframework.data.repository.query.Param;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
 
 public interface WalletTransactionRepository extends JpaRepository<WalletTransaction, Long> {
@@ -31,6 +32,9 @@ public interface WalletTransactionRepository extends JpaRepository<WalletTransac
 
     @Query("SELECT COALESCE(SUM(t.netAmount), 0) FROM WalletTransaction t WHERE t.communityId = :cid AND t.status = 'COMPLETED' AND t.sourceModule = :module")
     BigDecimal sumCompletedByModule(@Param("cid") Long communityId, @Param("module") SourceModule module);
+
+    @Query("SELECT COALESCE(SUM(t.netAmount), 0) FROM WalletTransaction t WHERE t.communityId = :cid AND t.status IN :statuses")
+    BigDecimal sumByCommunityAndStatuses(@Param("cid") Long communityId, @Param("statuses") List<TransactionStatus> statuses);
 
     @Query("SELECT COUNT(t) FROM WalletTransaction t WHERE t.communityId = :cid AND t.status = :status AND t.createdAt >= :from")
     Long countByCommunityAndStatusSince(@Param("cid") Long communityId, @Param("status") TransactionStatus status, @Param("from") LocalDateTime from);
